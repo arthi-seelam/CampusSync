@@ -97,7 +97,6 @@ const Profile = () => {
       // Cleanup function to revoke URL when component unmounts or new file is selected
       return () => URL.revokeObjectURL(objectUrl)
     } catch (error) {
-      console.error("Error creating preview:", error)
       toast.error("Failed to create image preview")
     }
   }

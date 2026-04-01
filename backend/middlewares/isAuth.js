@@ -18,7 +18,7 @@ export const isAuth = (req, res, next) => {
     next();
 
   } catch (error) {
-    console.log(error);
+    // Authentication error
     return res.status(401).json({ message: "Unauthorized" });
   }
 };

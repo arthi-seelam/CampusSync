@@ -46,7 +46,6 @@ const App = () => {
   const dispatch = useDispatch();
   const {userData} = useSelector((state)=>state.user)
   const { isDark } = useTheme()
-  console.log(userData);
   
   useEffect(() => {
     getCurrentuser(dispatch);
@@ -65,7 +64,7 @@ const App = () => {
     });
 
     socketio.on("connect", () => {
-      console.log("Connected:", socketio.id);
+      // Socket connected successfully
     });
 
     dispatch(setSocket(socketio));

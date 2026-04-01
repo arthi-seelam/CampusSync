@@ -9,7 +9,6 @@ dotenv.config();
 const publicDir = path.join(process.cwd(), "public");
 if (!fs.existsSync(publicDir)) {
   fs.mkdirSync(publicDir, { recursive: true });
-  console.log("Created /public directory for multer temp storage");
 }
 
 // Configure Cloudinary

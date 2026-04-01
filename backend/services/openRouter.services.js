@@ -1,30 +1,33 @@
 import axios from "axios";
 
+const OPENROUTER_API_BASE = "https://openrouter.ai/api/v1/chat/completions";
+const MODEL = "openai/gpt-4o-mini";
+
+// Send conversation to OpenRouter AI and get response
 export const askAi = async (messages) => {
   try {
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
-      throw new Error("Message array is empty.");
+      throw new Error("No messages provided");
     }
 
     const response = await axios.post(
-      "https://openrouter.ai/api/v1/chat/completions",
+      OPENROUTER_API_BASE,
       {
-        model: "openai/gpt-4o-mini",
-        messages: messages,
+        model: MODEL,
+        messages
       },
       {
         headers: {
           Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-          "Content-Type": "application/json",
-        },
+          "Content-Type": "application/json"
+        }
       }
     );
 
-    const content = response?.data?.choices?.[0]?.message?.content;
-
-    return content;
+    const aiResponse = response?.data?.choices?.[0]?.message?.content;
+    return aiResponse;
   } catch (error) {
-    console.error("AI Error:", error.response?.data || error.message);
+    console.error("OpenRouter API failed:", error.response?.data || error.message);
     throw error;
   }
 };

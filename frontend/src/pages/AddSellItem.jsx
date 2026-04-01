@@ -89,7 +89,6 @@ const AddSellItem = () => {
       })
       setPreviews(previewUrls)
     } catch (error) {
-      console.error("Error creating image previews:", error)
       toast.error("Failed to create image previews")
     }
   }

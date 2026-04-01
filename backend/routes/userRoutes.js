@@ -8,12 +8,11 @@ const userRouter = express.Router();
 
 userRouter.post("/google-register", GoogleRegister);
 userRouter.post("/google-login", GoogleLogin);
-userRouter.post("/register",Register);
-userRouter.post("/login",login);
-userRouter.post("/logout",logout)
-
-userRouter.get("/current",isAuth,currentUser)
-userRouter.put("/profile", isAuth, upload.single("profileImage"), updateProfile)
-userRouter.put("/theme",isAuth,updateTheme)
+userRouter.post("/register", Register);
+userRouter.post("/login", login);
+userRouter.post("/logout", logout);
+userRouter.get("/current", isAuth, currentUser);
+userRouter.put("/profile", isAuth, upload.single("profileImage"), updateProfile);
+userRouter.put("/theme", isAuth, updateTheme);
 
 export default userRouter;

@@ -1,15 +1,10 @@
 import Note from "../models/Notes.Models.js";
 
-
-/* =========================
-   GET USER NOTES
-========================= */
+// Get all notes for current user
 export const getNotes = async (req, res) => {
   try {
     const notes = await Note.find({ user: req.userId })
-      .select(
-        "topic classLevel examType revisionMode includeDiagram includeChart createdAt"
-      )
+      .select("topic classLevel examType revisionMode includeDiagram includeChart createdAt")
       .sort({ createdAt: -1 });
 
     return res.status(200).json({
@@ -17,8 +12,6 @@ export const getNotes = async (req, res) => {
       notes,
     });
   } catch (error) {
-    console.error("Get notes error:", error);
-
     return res.status(500).json({
       success: false,
       message: "Failed to fetch notes",
@@ -26,10 +19,7 @@ export const getNotes = async (req, res) => {
   }
 };
 
-
-/* =========================
-   GET SINGLE NOTE
-========================= */
+// Get a single note by ID
 export const getSingleNote = async (req, res) => {
   try {
     const { id } = req.params;
@@ -54,8 +44,6 @@ export const getSingleNote = async (req, res) => {
       createdAt: note.createdAt,
     });
   } catch (error) {
-    console.error("Get single note error:", error);
-
     return res.status(500).json({
       success: false,
       message: "Failed to fetch note",

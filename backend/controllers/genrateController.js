@@ -1,7 +1,9 @@
-import { buildPrompt } from "../config/promptBuilder.js";
+import { generateExamPrompt } from "../config/promptBuilder.js";
 import Note from "../models/Notes.Models.js";
 import UserModel from "../models/User.Models.js";
 import { generateGeminiResponse } from "../services/gemini.services.js";
+
+const MIN_CREDITS_FOR_NOTES = 10;
 
 export const generateNotes = async (req, res) => {
   try {
@@ -14,19 +16,16 @@ export const generateNotes = async (req, res) => {
       includeChart
     } = req.body;
 
-    // ✅ validation
     if (!topic) {
       return res.status(400).json({ message: "Topic is required" });
     }
 
-    // ✅ user check
     const user = await UserModel.findById(req.userId);
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
 
-    // ✅ credits check
-    if (user.credits < 10) {
+    if (user.credits < MIN_CREDITS_FOR_NOTES) {
       user.isCreditAvailable = false;
       await user.save();
       return res.status(403).json({
@@ -35,8 +34,7 @@ export const generateNotes = async (req, res) => {
       });
     }
 
-    // ✅ build AI prompt
-    const prompt = buildPrompt({
+    const prompt = generateExamPrompt({
       topic,
       classLevel,
       examType,
@@ -45,11 +43,9 @@ export const generateNotes = async (req, res) => {
       includeChart
     });
 
-    // ✅ call Gemini
-    const aiResponse = await generateGeminiResponse(prompt);
+    const contentData = await generateGeminiResponse(prompt);
 
-    // ✅ create note
-    const notes = await Note.create({
+    const newNote = await Note.create({
       user: user._id,
       topic,
       classLevel,
@@ -57,29 +53,21 @@ export const generateNotes = async (req, res) => {
       revisionMode,
       includeDiagram,
       includeChart,
-      content: aiResponse
+      content: contentData
     });
 
-    // ✅ attach note to user
-    user.notes.push(notes._id);
-
-    // ✅ deduct credits
-    user.credits -= 10;
+    user.notes.push(newNote._id);
+    user.credits -= MIN_CREDITS_FOR_NOTES;
     if (user.credits <= 0) user.isCreditAvailable = false;
-
     await user.save();
 
-    // ✅ success response
     return res.status(201).json({
       message: "Notes generated successfully",
-      notes,
+      notes: newNote,
       remainingCredits: user.credits
     });
-
   } catch (error) {
-    console.error("Generate Notes Error:", error);
-    return res.status(500).json({
-      message: "Failed to generate notes"
-    });
+    console.error("Failed to generate notes:", error.message);
+    return res.status(500).json({ message: "Failed to generate notes" });
   }
 };

@@ -32,7 +32,6 @@ const InterviewHistory = () => {
 
         setInterviews(result?.data?.interviews || [])
       } catch (error) {
-        console.error(error)
         toast.error(error?.response?.data?.message || "Failed to load interview history")
       } finally {
         setLoading(false)

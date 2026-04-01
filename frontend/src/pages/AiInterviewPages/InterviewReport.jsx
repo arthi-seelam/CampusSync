@@ -92,7 +92,7 @@ const InterviewReport = () => {
         )
         setReport(result?.data || null)
       } catch (error) {
-        console.error(error)
+        // Error loading report
       } finally {
         setLoading(false)
       }

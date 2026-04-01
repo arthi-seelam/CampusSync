@@ -82,7 +82,6 @@ function MermaidSetup({ diagram }) {
           }
         }
       } catch (err) {
-        console.error("Mermaid render failed:", err)
         if (containerRef.current) {
           containerRef.current.innerHTML =
             "<p class='text-red-400'>Diagram failed</p>"

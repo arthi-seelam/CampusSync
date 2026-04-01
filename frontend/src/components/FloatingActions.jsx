@@ -56,8 +56,6 @@ const FloatingActions = () => {
 
 export default FloatingActions
 
-
-// ✅ Fully Clickable Action Button
 const ActionBtn = ({ to, label, icon: Icon, delay, isDark }) => {
   return (
     <motion.div

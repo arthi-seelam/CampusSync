@@ -39,7 +39,6 @@ const MarketItemDetailPage = () => {
         setLoading(true)
         const data = await fetchMarketplaceItemById(id)
         setItem(data.item)
-        console.log("marketitem->",item);
         
         setRelatedItems(data.relatedItems || [])
       } catch {

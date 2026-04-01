@@ -313,11 +313,7 @@ const Step2Interview = ({ interviewData, onFinish }) => {
 
       }
 
-    }catch(error){
-
-      console.error("Submit Answer Error:",error)
-
-    }finally{
+    } finally {
 
       setIsSubmitting(false)
 

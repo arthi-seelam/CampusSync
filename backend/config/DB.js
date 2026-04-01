@@ -3,11 +3,10 @@ const connectDb=async()=>{
     try {
         const res = await mongoose.connect(process.env.MONGOSE_URL);
         if(res){
-            console.log("DB connectred successfully");
+            // Database connected successfully
             
         }
     } catch (error) {
-        console.log(error);
         
     }
 }

@@ -79,9 +79,8 @@ export const generateNotes = async (payload) => {
       payload,
       { withCredentials: true }
     );
-    console.log(data);
     
-    return data;
+    return res.data;
   } catch (error) {
     return {
       error: true,
@@ -98,7 +97,7 @@ export const fetchItems = async (dispatch) => {
     })
     dispatch(setItems(res.data.items || []))
   } catch (err) {
-    console.error("Fetch items failed", err)
+    // Error fetching items - dispatch empty list
   }
 }
 
@@ -130,7 +129,7 @@ export const fetchClaimRequests = async (dispatch) => {
     })
     dispatch(setClaims(res.data?.claims || []))
   } catch (err) {
-    console.error("Fetch claim requests failed", err)
+    // Error fetching claim requests
   }
 }
 
@@ -141,7 +140,7 @@ export const fetchMyClaims = async (dispatch) => {
     })
     dispatch(setMyClaims(res.data?.claims || []))
   } catch (err) {
-    console.error("Fetch my claims failed", err)
+    // Error fetching my claims
   }
 }
 
@@ -166,7 +165,7 @@ export const fetchMarketplaceItems = async (dispatch, filters = {}) => {
     dispatch(setMarketplaceItems(res.data.items || []))
     return res.data
   } catch (err) {
-    console.error("Fetch marketplace items failed", err)
+    // Error fetching marketplace items
     return { items: [] }
   }
 }
@@ -199,7 +198,7 @@ export const fetchMarketplaceItemById = async (id) => {
     })
     return res.data
   } catch (err) {
-    console.error("Fetch marketplace item failed", err)
+    // Error fetching marketplace item
     throw err
   }
 }
@@ -223,7 +222,7 @@ export const fetchMessages = async (receiverId, dispatch) => {
 
     return messages
   } catch (error) {
-    console.error("Fetch messages failed", error)
+    // Error fetching messages
     if (dispatch) {
       const { setMessages } = await import("../redux/messageSlice")
       dispatch(setMessages([]))
@@ -247,7 +246,7 @@ export const fetchConversationUsers = async (dispatch) => {
 
     return users
   } catch (error) {
-    console.error("Fetch conversations failed", error)
+    // Error fetching conversations
     if (dispatch) {
       const { setConversationUsers } = await import("../redux/messageSlice")
       dispatch(setConversationUsers([]))
@@ -271,7 +270,7 @@ export const fetchAllUsers = async (dispatch) => {
 
     return users
   } catch (error) {
-    console.error("Fetch all users failed", error)
+    // Error fetching all users
     if (dispatch) {
       const { setAllUsers } = await import("../redux/messageSlice")
       dispatch(setAllUsers([]))

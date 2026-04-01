@@ -83,7 +83,6 @@ const Step1SetUp = ({ onStart }) => {
 
       toast.success("Resume analyzed successfully!", { id: toastId })
     } catch (error) {
-      console.error(error)
       setAnalysisDone(false)
       toast.error(
         error?.response?.data?.message ||
@@ -130,7 +129,6 @@ const Step1SetUp = ({ onStart }) => {
       onStart(result.data.interview)
 
     } catch (error) {
-      console.error(error)
       toast.error(
         error?.response?.data?.message || "Failed to start interview. Try again.",
         { id: toastId }

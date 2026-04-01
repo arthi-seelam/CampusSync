@@ -36,7 +36,6 @@ const Pricing = () => {
 
       setErrorMessage("Unable to start checkout. Please try again.")
     } catch (error) {
-      console.error("Stripe checkout error:", error)
       setErrorMessage(
         error?.response?.data?.message || "Failed to start payment"
       )

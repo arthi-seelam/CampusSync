@@ -2,61 +2,57 @@ import Conversation from "../models/Conversation.model.js";
 import Message from "../models/message.model.js";
 import UserModel from "../models/User.Models.js";
 import { getReciverSocketId, io } from "../socket.js";
-import mongoose from "mongoose";
 import uploadOnCloudinary from "../config/cloudinary.js";
 
-
-
-
-export const sendMessage = async (req ,res)=>{
+// Send a message between users
+export const sendMessage = async (req, res) => {
   try {
-        const sender = req.userId;
-   const { receiver } = req.params;
+    const sender = req.userId;
+    const { receiver } = req.params;
     const { message } = req.body;
 
- let image = "";
+    let image = "";
     if (req.file) {
-    
-        image = await uploadOnCloudinary(req.file.path);
+      image = await uploadOnCloudinary(req.file.path);
     }
 
     let conversation = await Conversation.findOne({
-      participants:{$all:[sender,receiver]}
-    })
+      participants: { $all: [sender, receiver] }
+    });
 
-    let newMessage = await Message.create({
-      sender,receiver,message,image
-    })
+    const newMessage = await Message.create({
+      sender,
+      receiver,
+      message,
+      image
+    });
 
-    if(!conversation){
+    if (!conversation) {
       conversation = await Conversation.create({
-        participants:[sender,receiver],
-        messages:[newMessage._id]
-      })
-    }else{
+        participants: [sender, receiver],
+        messages: [newMessage._id]
+      });
+    } else {
       conversation.messages.push(newMessage._id);
-      conversation.save();
+      await conversation.save();
     }
 
-    const receiverIdSocketId = getReciverSocketId(receiver);
-    if(receiverIdSocketId){
-      io.to(receiverIdSocketId).emit("newMessage",newMessage)
+    const receiverSocketId = getReciverSocketId(receiver);
+    if (receiverSocketId) {
+      io.to(receiverSocketId).emit("newMessage", newMessage);
     }
-
 
     return res.status(201).json(newMessage);
-
   } catch (error) {
-    console.error("Send message error:", error);
+    console.error("Error sending message:", error.message);
     return res.status(500).json({
       success: false,
-      msg: "Failed to send message",
-      error: error.message,
+      message: "Failed to send message"
     });
   }
-}
+};
 
-
+// Retrieve messages between two users
 export const getMessage = async (req, res) => {
   try {
     const sender = req.userId;
@@ -80,19 +76,19 @@ export const getMessage = async (req, res) => {
       success: true,
       messages: conversation.messages
     });
-
   } catch (error) {
-    console.log("Error in getMessage:", error);
+    console.error("Error retrieving messages:", error.message);
     return res.status(500).json({
       success: false,
-      msg: "Server error"
+      message: "Failed to retrieve messages"
     });
   }
 };
 
+// Get all conversations for the current user
 export const getConversations = async (req, res) => {
   try {
-    const userId = req.userId
+    const userId = req.userId;
 
     const conversations = await Conversation.find({
       participants: userId,
@@ -106,17 +102,18 @@ export const getConversations = async (req, res) => {
         options: { sort: { createdAt: -1 }, limit: 1 },
         select: "message image sender receiver createdAt",
       })
-      .sort({ updatedAt: -1 })
+      .sort({ updatedAt: -1 });
 
     const conversationUsers = conversations
       .map((conv) => {
         const otherUser = (conv.participants || []).find(
           (p) => p?._id?.toString() !== userId?.toString()
-        )
+        );
 
-        if (!otherUser) return null
+        if (!otherUser) return null;
 
-        const lastMessage = conv.messages?.[0] || null
+        const lastMessage = conv.messages?.[0] || null;
+        const messagePreview = lastMessage?.message || (lastMessage?.image ? "📷 Image" : "");
 
         return {
           _id: otherUser._id,
@@ -124,37 +121,35 @@ export const getConversations = async (req, res) => {
           profileImage: otherUser.ProfileImage || "",
           email: otherUser.email,
           phone: otherUser.phone,
-          lastMessage:
-            lastMessage?.message || (lastMessage?.image ? "📷 Image" : ""),
+          lastMessage: messagePreview,
           lastMessageAt: lastMessage?.createdAt || conv.updatedAt,
           conversationId: conv._id,
-        }
+        };
       })
       .filter(Boolean)
-      .sort((a, b) => new Date(b.lastMessageAt) - new Date(a.lastMessageAt))
+      .sort((a, b) => new Date(b.lastMessageAt) - new Date(a.lastMessageAt));
 
     return res.status(200).json({
       success: true,
       conversationUsers,
-    })
+    });
   } catch (error) {
-    console.error("Get conversations error:", error)
+    console.error("Error fetching conversations:", error.message);
     return res.status(500).json({
       success: false,
-      msg: "Failed to fetch conversations",
-      error: error.message,
-    })
+      message: "Failed to fetch conversations"
+    });
   }
-}
+};
 
-// Get all users (excluding current user)
+// Get all users except the current user
 export const getAllUsers = async (req, res) => {
   try {
-    const userId = req.userId
+    const userId = req.userId;
 
     const users = await UserModel.find({ _id: { $ne: userId } })
       .select("name email ProfileImage phone")
-      .sort({ name: 1 })
+      .sort({ name: 1 });
 
     const allUsers = users.map((user) => ({
       _id: user._id,
@@ -162,41 +157,20 @@ export const getAllUsers = async (req, res) => {
       profileImage: user.ProfileImage || "",
       email: user.email,
       phone: user.phone,
-    }))
+    }));
 
     return res.status(200).json({
       success: true,
       users: allUsers,
-    })
+    });
   } catch (error) {
-    console.error("Get all users error:", error)
+    console.error("Error fetching users:", error.message);
     return res.status(500).json({
       success: false,
-      msg: "Failed to fetch users",
-      error: error.message,
-    })
+      message: "Failed to fetch users"
+    });
   }
-}
-
-
-
-
-
-
-
-// export const sendMessage = async (req, res) => {
-//   try {
-//     const sender = req.userId;
-//     const { receiverId } = req.params;
-//     const { message } = req.body;
-
-//     if (!mongoose.Types.ObjectId.isValid(receiverId)) {
-//       return res.status(400).json({ success: false, msg: "Invalid receiver ID" });
-//     }
-
-//     if (!message && !req.file) {
-//       return res.status(400).json({ success: false, msg: "Message or image is required" });
-//     }
+};
 
 //     let image = "";
 //     if (req.file) {

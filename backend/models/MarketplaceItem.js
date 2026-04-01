@@ -77,13 +77,13 @@ const MarketplaceItemSchema = new mongoose.Schema(
   { timestamps: true }
 )
 
-/* ---------- TEXT SEARCH ---------- */
+// Text search index for title and description
 MarketplaceItemSchema.index({
   title: "text",
   description: "text",
 })
 
-/* ---------- COMPOUND FILTER ---------- */
+// Compound index for category, status, and creation date
 MarketplaceItemSchema.index({
   category: 1,
   status: 1,

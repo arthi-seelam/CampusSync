@@ -32,7 +32,7 @@ const History = () => {
       })
       setNotes(res.data.notes || [])
     } catch (e) {
-      console.error(e)
+      // Error fetching notes
     }
   }
 
@@ -44,7 +44,7 @@ const History = () => {
       })
       setActiveNote({ ...res.data, _id: id })
     } catch (e) {
-      console.error(e)
+      // Error fetching single note
     } finally {
       setLoadingNote(false)
     }

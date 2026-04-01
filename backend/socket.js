@@ -9,7 +9,7 @@ const allowedOrigins = [
   process.env.CLIENT_URL,
   "http://localhost:5173",
   "https://campus-sync-gamma.vercel.app",
-  "https://campus-6p6zc6860-pranshuchauhan149-gmailcoms-projects.vercel.app",
+  "https://campus-sync-arthiseelam-gmailcoms-projects.vercel.app",
 ];
 
 const io = new Server(server, {

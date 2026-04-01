@@ -99,10 +99,8 @@ const ChatMessages = () => {
       setFrontendImage(objectUrl);
       setBackendImage(file);
 
-      // Cleanup function to revoke URL when image is cleared
       return () => URL.revokeObjectURL(objectUrl);
     } catch (error) {
-      console.error("Error creating image preview:", error);
       toast.error("Failed to create image preview");
     }
   };
@@ -139,8 +137,7 @@ const ChatMessages = () => {
 
       if (imageRef.current) imageRef.current.value = "";
     } catch (err) {
-      console.error("Send message error:", err?.response?.data || err.message);
-    }
+      // Message send error handled\n    }
   };
 
   /* ================= EMOJI ================= */

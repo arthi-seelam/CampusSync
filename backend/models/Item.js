@@ -94,24 +94,17 @@ const ItemSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-//
-// ✅ TEXT SEARCH INDEX (only existing fields)
-//
+// Text search index for title, description, and location
 ItemSchema.index({
   title: "text",
   description: "text",
   location: "text",
 });
 
-//
-// ✅ COMPOUND FILTER INDEX
-//
+// Compound index for category, type, and status filtering
 ItemSchema.index({ category: 1, type: 1, status: 1 });
 
-//
-// ✅ AUTO EXPIRE → optional (if you want Mongo TTL)
-// Uncomment if needed
-//
+// Optional TTL index for automatic item expiration
 // ItemSchema.index({ expiryDate: 1 }, { expireAfterSeconds: 0 });
 
 const Item =

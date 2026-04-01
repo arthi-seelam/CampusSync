@@ -1,56 +1,45 @@
-const Gemini_Url =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent";
+const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent";
 
+// Generate content using Google Gemini API and parse JSON response
 export const generateGeminiResponse = async (prompt) => {
   try {
-    const response = await fetch(
-      `${Gemini_Url}?key=${process.env.GEMINI_API_KEY}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [{ text: prompt }]
-            }
-          ]
-        })
-      }
-    );
+    const response = await fetch(`${GEMINI_API_URL}?key=${process.env.GEMINI_API_KEY}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        contents: [{
+          parts: [{ text: prompt }]
+        }]
+      })
+    });
 
     if (!response.ok) {
-      throw new Error(`Gemini API error: ${response.status}`);
+      throw new Error(`API request failed with status ${response.status}`);
     }
 
     const data = await response.json();
+    const textResponse = data?.candidates?.[0]?.content?.parts?.[0]?.text;
 
-    const rawText =
-      data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-
-    if (!rawText) {
-      throw new Error("Gemini returned empty response");
+    if (!textResponse) {
+      throw new Error("Empty response from Gemini");
     }
 
-    // Extract JSON block safely
-    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-
+    // Extract JSON from response text
+    const jsonMatch = textResponse.match(/\{[\s\S]*\}/);
     if (!jsonMatch) {
-      throw new Error("No JSON found in Gemini response");
+      throw new Error("No valid JSON in response");
     }
-
-    const cleanText = jsonMatch[0];
 
     try {
-      return JSON.parse(cleanText);
-    } catch (parseError) {
-      console.error("JSON parse failed. Raw Gemini text:", rawText);
-      throw new Error("Invalid JSON from Gemini");
+      return JSON.parse(jsonMatch[0]);
+    } catch (error) {
+      console.error("Failed to parse JSON:", textResponse);
+      throw new Error("Invalid JSON in response");
     }
-
   } catch (error) {
-    console.error("Gemini generation failed:", error);
+    console.error("Gemini API error:", error.message);
     throw error;
   }
 };
